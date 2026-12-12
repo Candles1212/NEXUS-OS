@@ -176,8 +176,8 @@ export default function App() {
         <small>NEXUS local session</small>
       </motion.div>}
     </AnimatePresence>
-    {opened.includes(active) && !minimized.includes(active) && <motion.section key={active} className={`window ${maximized.includes(active) ? "maximized" : ""}`} drag={!maximized.includes(active)} dragListener={false} dragControls={undefined} dragMomentum={false} initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }}>
-      <div className="window-head" onPointerDown={event => { if (event.pointerType !== "touch" && !maximized.includes(active)) { const target = event.target as HTMLElement; if (!target.closest("button")) (event.currentTarget.parentElement as HTMLElement).style.zIndex = "8"; } }}>
+    {opened.includes(active) && !minimized.includes(active) && <motion.section key={active} className={`window ${maximized.includes(active) ? "maximized" : ""}`} drag={!maximized.includes(active)} dragMomentum={false} initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }}>
+      <div className="window-head">
         <span><Icon size={16} />{current.title}</span>
         <div className="window-actions"><button aria-label="Minimize" title="Minimize" onClick={() => minimize(active)}><Minus size={15} /></button><button aria-label={maximized.includes(active) ? "Restore" : "Maximize"} title={maximized.includes(active) ? "Restore" : "Maximize"} onClick={() => toggleMaximize(active)}><Maximize2 size={14} /></button><button aria-label="Close" title="Close" onClick={() => close(active)}><X size={15} /></button></div>
       </div>
