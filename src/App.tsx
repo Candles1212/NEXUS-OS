@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useDragControls } from "framer-motion";
-import { Activity, Battery, Calculator, CalendarDays, FileText, Folder, Grid2X2, HardDrive, Search, Settings, ShieldCheck, Sparkles, Terminal, Wifi, X, Minus, Maximize2, StickyNote, Plus, Trash2, RotateCcw } from "lucide-react";
+import { Activity, Battery, Calculator, CalendarDays, FileText, Folder, Grid2X2, HardDrive, Search, Settings, ShieldCheck, Sparkles, Terminal, Wifi, X, Minus, Maximize2, StickyNote, Plus, Trash2 } from "lucide-react";
 
 type AppId = "files" | "notes" | "terminal" | "calculator" | "calendar" | "settings" | "about";
 type VirtualFile = { id: string; name: string; kind: "file" | "folder"; updatedAt: number; content: string };
@@ -97,6 +97,8 @@ export default function App() {
   const [storageReady, setStorageReady] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [newFileName, setNewFileName] = useState("");
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [fileDraft, setFileDraft] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => setBoot(false), 900);
@@ -132,8 +134,15 @@ export default function App() {
     try { await writeFile(file); setFiles(old => [...old, file]); setNewFileName(""); }
     catch { setStorageError("Could not save this item. Check browser storage permissions."); }
   };
+  const saveSelectedFile = async () => {
+    const selected = files.find(file => file.id === selectedFileId);
+    if (!selected) return;
+    const updated = { ...selected, content: fileDraft, updatedAt: Date.now() };
+    try { await writeFile(updated); setFiles(old => old.map(file => file.id === updated.id ? updated : file)); }
+    catch { setStorageError("Could not save this file."); }
+  };
   const deleteFile = async (file: VirtualFile) => {
-    try { await removeFile(file.id); setFiles(old => old.filter(item => item.id !== file.id)); }
+    try { await removeFile(file.id); setFiles(old => old.filter(item => item.id !== file.id)); if (selectedFileId === file.id) setSelectedFileId(null); }
     catch { setStorageError("Could not delete this item."); }
   };
   const runCommand = () => {
@@ -186,7 +195,8 @@ export default function App() {
         {active === "files" && <><div className="file-toolbar"><div><h3>My files</h3><small>Virtual storage · saved in this browser</small></div><span><HardDrive size={16} /> {files.length} items</span></div>
           <form className="new-file" onSubmit={event => { event.preventDefault(); void addFile(); }}><input value={newFileName} onChange={event => setNewFileName(event.target.value)} placeholder="New file name..." aria-label="New file name" /><button disabled={!newFileName.trim() || !storageReady}><Plus size={16} /> Create</button></form>
           {storageError && <p className="storage-error">{storageError}</p>}
-          <div className="file-list">{files.filter(file => file.name.toLowerCase().includes(query.toLowerCase())).map(file => <div className="file-row" key={file.id}><FileText /><span>{file.name}<small>{file.kind} · {new Date(file.updatedAt).toLocaleDateString()}</small></span><button aria-label={`Delete ${file.name}`} onClick={() => void deleteFile(file)}><Trash2 size={15} /></button></div>)}</div>
+          <div className="file-list">{files.filter(file => file.name.toLowerCase().includes(query.toLowerCase())).map(file => <div className={`file-row ${selectedFileId === file.id ? "file-selected" : ""}`} key={file.id}><FileText /><button className="file-open" onClick={() => { setSelectedFileId(file.id); setFileDraft(file.content); }}><span>{file.name}<small>{file.kind} · {new Date(file.updatedAt).toLocaleDateString()}</small></span></button><button aria-label={`Delete ${file.name}`} onClick={() => void deleteFile(file)}><Trash2 size={15} /></button></div>)}</div>
+          {files.some(file => file.id === selectedFileId) && <section className="file-editor"><div className="file-editor-head"><b>{files.find(file => file.id === selectedFileId)?.name}</b><button onClick={() => void saveSelectedFile()}>Save changes</button></div><textarea value={fileDraft} onChange={event => setFileDraft(event.target.value)} aria-label="File contents" placeholder="Write your file contents..." /></section>}
           <small className="hint">This is simulated file storage, not access to your phone or computer files.</small>
         </>}
         {active === "notes" && <><h3>My Notes</h3><textarea value={note} onChange={event => setNote(event.target.value)} /><small>Auto-saved in this browser</small></>}
