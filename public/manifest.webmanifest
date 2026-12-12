@@ -1,0 +1,10 @@
+{
+  "name": "NEXUS OS",
+  "short_name": "NEXUS",
+  "description": "A futuristic web desktop environment.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
+  "icons": []
+}
