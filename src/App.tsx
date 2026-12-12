@@ -178,7 +178,7 @@ export default function App() {
       </motion.div>}
     </AnimatePresence>
     {opened.includes(active) && !minimized.includes(active) && <motion.section key={active} className={`window ${maximized.includes(active) ? "maximized" : ""}`} drag={!maximized.includes(active)} dragListener={false} dragControls={dragControls} dragMomentum={false} initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }}>
-      <div className="window-head" onPointerDown={event => { if (!maximized.includes(active) && !(event.target as HTMLElement).closest("button")) dragControls.start(event); }}>
+      <div className="window-head" onPointerDown={event => { if (!maximized.includes(active) && !(event.target as HTMLElement).closest("button")) dragControls.start(event.nativeEvent); }}>
         <span><Icon size={16} />{current.title}</span>
         <div className="window-actions"><button aria-label="Minimize" title="Minimize" onClick={() => minimize(active)}><Minus size={15} /></button><button aria-label={maximized.includes(active) ? "Restore" : "Maximize"} title={maximized.includes(active) ? "Restore" : "Maximize"} onClick={() => toggleMaximize(active)}><Maximize2 size={14} /></button><button aria-label="Close" title="Close" onClick={() => close(active)}><X size={15} /></button></div>
       </div>
